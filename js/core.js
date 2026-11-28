@@ -292,7 +292,7 @@ const AmadeusCore = {
 
     if (!this.db.sipa.lavouraMilho || typeof this.db.sipa.lavouraMilho !== 'object') {
       this.db.sipa.lavouraMilho = {
-        senhaAcesso: 'sipaamadeus0908',
+        senhaAcesso: 'amadeusspd',
         atributosQualidade: [
           { id: 'atr-1', categoria: 'produtividade', nome: 'Produtividade de Grãos', unidade: 'sc/ha', spd: 138.5, spc: 112.0, descricao: 'Rendimento de grãos limpos e secos corrigidos a 13% de umidade.', destaque: true },
           { id: 'atr-2', categoria: 'produtividade', nome: 'Massa Seca da Forragem / Silagem', unidade: 't/ha', spd: 18.2, spc: 14.5, descricao: 'Biomassa aérea seca total produzida na colheita da área experimental.', destaque: true },
@@ -335,7 +335,7 @@ const AmadeusCore = {
         }
       };
     } else {
-      this.db.sipa.lavouraMilho.senhaAcesso = 'sipaamadeus0908';
+      this.db.sipa.lavouraMilho.senhaAcesso = 'amadeusspd';
       if (!Array.isArray(this.db.sipa.lavouraMilho.atributosQualidade)) {
         this.db.sipa.lavouraMilho.atributosQualidade = [];
       }
@@ -348,6 +348,7 @@ const AmadeusCore = {
         };
       }
     }
+    this.initExperimentoEmergencia();
 
     if (!this.db.configuracoes || typeof this.db.configuracoes !== 'object') {
       this.db.configuracoes = window.AMADEUS_SEED.getInitialDatabase().configuracoes;
@@ -1217,6 +1218,176 @@ const AmadeusCore = {
       recomendacaoAdubacao,
       recomendacaoPastagem,
       recomendacaoSolo
+    };
+  },
+
+  // ==========================================================================
+  // Ensaio Experimental SIPA: Emergência de Plântulas (Faixas SPD × SPC)
+  // Delineamento em Faixas Divididas (Strip-Plot) · Gleba SPD 01 (1,50 ha)
+  // ==========================================================================
+  initExperimentoEmergencia() {
+    if (!this.db) return;
+    if (!this.db.sipa) this.db.sipa = {};
+    if (!this.db.sipa.experimentoEmergencia || typeof this.db.sipa.experimentoEmergencia !== 'object' || !Array.isArray(this.db.sipa.experimentoEmergencia.parcelas)) {
+      this.db.sipa.experimentoEmergencia = this.gerarEstruturaExperimento(4, 4, 20, '2026-12-03');
+    }
+  },
+
+  gerarEstruturaExperimento(numParcelas = 4, numBlocosPorLado = 4, sementesPadrao = 20, dataPlantio = '2026-12-03') {
+    const parcelas = [];
+    const nP = Math.max(1, Math.min(10, parseInt(numParcelas) || 4));
+    const nB = Math.max(1, Math.min(10, parseInt(numBlocosPorLado) || 4));
+    const sem = Math.max(5, Math.min(200, parseInt(sementesPadrao) || 20));
+
+    for (let p = 1; p <= nP; p++) {
+      const blocosSpd = [];
+      const blocosSpc = [];
+      for (let b = 1; b <= nB; b++) {
+        blocosSpd.push({
+          id: `p${p}-spd-b${b}`,
+          numero: b,
+          sistema: 'SPD',
+          sistemaNome: 'Plantio Direto (SPD)',
+          sementesAvaliadas: sem,
+          plantasEmergidas: null,
+          taxaEmergenciaPct: null,
+          dae: null,
+          dataLeitura: '',
+          responsavel: '',
+          obs: '',
+          atualizadoEm: ''
+        });
+        blocosSpc.push({
+          id: `p${p}-spc-b${b}`,
+          numero: b,
+          sistema: 'SPC',
+          sistemaNome: 'Plantio Convencional (SPC)',
+          sementesAvaliadas: sem,
+          plantasEmergidas: null,
+          taxaEmergenciaPct: null,
+          dae: null,
+          dataLeitura: '',
+          responsavel: '',
+          obs: '',
+          atualizadoEm: ''
+        });
+      }
+      parcelas.push({
+        numero: p,
+        nome: `Parcela 0${p} (Faixa Horizontal)`,
+        blocosSpd,
+        blocosSpc
+      });
+    }
+
+    return {
+      config: {
+        titulo: 'Ensaio de Emergência de Plântulas de Milho (Faixas SPD × SPC)',
+        safra: '2026/2027',
+        dataPlantio: dataPlantio || '2026-12-03',
+        gleba: 'Gleba SPD 01 (1,50 ha) · Campus IF Baiano',
+        cultura: 'Milho Consorciado com Brachiaria ruziziensis',
+        numParcelas: nP,
+        numBlocosPorLado: nB,
+        sementesPorBlocoPadrao: sem
+      },
+      parcelas
+    };
+  },
+
+  salvarBlocoEmergencia(dados) {
+    this.initExperimentoEmergencia();
+    const exp = this.db.sipa.experimentoEmergencia;
+    const pNum = Number(dados.parcelaNum);
+    const bNum = Number(dados.blocoNum);
+    const parcela = exp.parcelas.find((p) => p.numero === pNum);
+    if (!parcela) return;
+
+    const lista = dados.sistema === 'SPD' ? parcela.blocosSpd : parcela.blocosSpc;
+    const bloco = lista.find((b) => b.numero === bNum);
+    if (!bloco) return;
+
+    const sem = Number(dados.sementesAvaliadas) || bloco.sementesAvaliadas || exp.config.sementesPorBlocoPadrao || 20;
+    const emerg = Math.max(0, Math.min(sem, Number(dados.plantasEmergidas)));
+
+    bloco.sementesAvaliadas = sem;
+    bloco.plantasEmergidas = emerg;
+    bloco.taxaEmergenciaPct = Number(((emerg / sem) * 100).toFixed(1));
+    bloco.dae = Number(dados.dae) || 6;
+    bloco.dataLeitura = dados.dataLeitura || new Date().toISOString().split('T')[0];
+    bloco.responsavel = dados.responsavel || (this.currentUser ? this.currentUser.nome : 'Aluno / Bolsista');
+    bloco.obs = (dados.obs || '').trim();
+    bloco.atualizadoEm = new Date().toISOString();
+
+    this.saveDatabase('Registro de Emergência de Bloco SIPA');
+  },
+
+  reconfigurarExperimentoEmergencia(numParcelas, numBlocosPorLado, sementesPadrao, dataPlantio) {
+    this.initExperimentoEmergencia();
+    const expAntigo = this.db.sipa.experimentoEmergencia;
+    const novoExp = this.gerarEstruturaExperimento(numParcelas, numBlocosPorLado, sementesPadrao, dataPlantio);
+
+    // Preserva dados já coletados caso o bloco existisse no antigo
+    novoExp.parcelas.forEach((novaP) => {
+      const pAntiga = expAntigo.parcelas?.find((p) => p.numero === novaP.numero);
+      if (pAntiga) {
+        novaP.blocosSpd.forEach((novoB) => {
+          const bAntigo = pAntiga.blocosSpd?.find((b) => b.numero === novoB.numero);
+          if (bAntigo && bAntigo.plantasEmergidas !== null) {
+            Object.assign(novoB, bAntigo);
+          }
+        });
+        novaP.blocosSpc.forEach((novoB) => {
+          const bAntigo = pAntiga.blocosSpc?.find((b) => b.numero === novoB.numero);
+          if (bAntigo && bAntigo.plantasEmergidas !== null) {
+            Object.assign(novoB, bAntigo);
+          }
+        });
+      }
+    });
+
+    this.db.sipa.experimentoEmergencia = novoExp;
+    this.saveDatabase('Reconfiguração do Experimento SIPA');
+  },
+
+  calcularEstatisticasExperimentoSipa() {
+    this.initExperimentoEmergencia();
+    const exp = this.db.sipa.experimentoEmergencia;
+    let totalBlocos = 0;
+    let avaliadosSpd = 0;
+    let avaliadosSpc = 0;
+    let somaTaxaSpd = 0;
+    let somaTaxaSpc = 0;
+
+    exp.parcelas.forEach((p) => {
+      p.blocosSpd.forEach((b) => {
+        totalBlocos++;
+        if (b.plantasEmergidas !== null) {
+          avaliadosSpd++;
+          somaTaxaSpd += b.taxaEmergenciaPct;
+        }
+      });
+      p.blocosSpc.forEach((b) => {
+        totalBlocos++;
+        if (b.plantasEmergidas !== null) {
+          avaliadosSpc++;
+          somaTaxaSpc += b.taxaEmergenciaPct;
+        }
+      });
+    });
+
+    const mediaSpd = avaliadosSpd > 0 ? (somaTaxaSpd / avaliadosSpd).toFixed(1) : null;
+    const mediaSpc = avaliadosSpc > 0 ? (somaTaxaSpc / avaliadosSpc).toFixed(1) : null;
+    const diferenca = mediaSpd !== null && mediaSpc !== null ? (Number(mediaSpd) - Number(mediaSpc)).toFixed(1) : null;
+
+    return {
+      totalBlocos,
+      avaliadosTotal: avaliadosSpd + avaliadosSpc,
+      avaliadosSpd,
+      avaliadosSpc,
+      mediaSpd: mediaSpd !== null ? Number(mediaSpd) : null,
+      mediaSpc: mediaSpc !== null ? Number(mediaSpc) : null,
+      diferenca: diferenca !== null ? Number(diferenca) : null
     };
   },
 
