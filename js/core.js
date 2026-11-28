@@ -442,10 +442,92 @@ const AmadeusCore = {
           this.db.configuracoes.subtitulo = 'Ambiente de Aprendizado e Desenvolvimento em SIPA na Bahia · IF Baiano';
         }
         this.normalizarUsuarios();
+
+        // Lançamento oficial dos dados pluviométricos de 14/11 a 27/11/2026 (Balanço Hídrico JoIA / SENAR / Open-Meteo)
+        const chuvasNov2026 = [
+          { data: '2026-11-14', mm: 0, hora: '08:00', obs: 'Sem precipitação registrada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-15', mm: 4, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-16', mm: 7, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-17', mm: 7, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-18', mm: 2, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-19', mm: 14, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-20', mm: 17, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-21', mm: 9, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-22', mm: 0, hora: '08:00', obs: 'Sem precipitação registrada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-23', mm: 3, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-24', mm: 8, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-25', mm: 0, hora: '08:00', obs: 'Sem precipitação registrada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-26', mm: 0, hora: '08:00', obs: 'Sem precipitação registrada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-27', mm: 0, hora: '08:00', obs: 'Sem precipitação registrada · Balanço Hídrico JoIA / SENAR / Open-Meteo' }
+        ];
+        if (Array.isArray(this.db.chuvas)) {
+          let addNov = false;
+          chuvasNov2026.forEach((n) => {
+            if (!this.db.chuvas.some((c) => c.data === n.data)) {
+              this.db.chuvas.push({
+                id: `chv-2026-${n.data.replace(/-/g, '')}`,
+                data: n.data,
+                hora: n.hora,
+                mm: n.mm,
+                pluviometro: 'Pluviômetro 1',
+                local: 'Área experimental',
+                responsavel: 'Guilherme Dias Pereira',
+                observacoes: n.obs,
+                criadoEm: '2026-11-28T03:00:00.000Z'
+              });
+              addNov = true;
+            }
+          });
+          if (addNov) {
+            this.db.chuvas.sort((a, b) => a.data.localeCompare(b.data));
+          }
+        }
+
         this.saveDatabase();
       } else {
         this.db = window.AMADEUS_SEED.getInitialDatabase();
         this.normalizarUsuarios();
+
+        // Lançamento oficial dos dados pluviométricos de 14/11 a 27/11/2026 (Balanço Hídrico JoIA / SENAR / Open-Meteo)
+        const chuvasNov2026 = [
+          { data: '2026-11-14', mm: 0, hora: '08:00', obs: 'Sem precipitação registrada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-15', mm: 4, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-16', mm: 7, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-17', mm: 7, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-18', mm: 2, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-19', mm: 14, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-20', mm: 17, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-21', mm: 9, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-22', mm: 0, hora: '08:00', obs: 'Sem precipitação registrada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-23', mm: 3, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-24', mm: 8, hora: '08:00', obs: 'Chuva diária observada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-25', mm: 0, hora: '08:00', obs: 'Sem precipitação registrada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-26', mm: 0, hora: '08:00', obs: 'Sem precipitação registrada · Balanço Hídrico JoIA / SENAR / Open-Meteo' },
+          { data: '2026-11-27', mm: 0, hora: '08:00', obs: 'Sem precipitação registrada · Balanço Hídrico JoIA / SENAR / Open-Meteo' }
+        ];
+        if (Array.isArray(this.db.chuvas)) {
+          let addNov = false;
+          chuvasNov2026.forEach((n) => {
+            if (!this.db.chuvas.some((c) => c.data === n.data)) {
+              this.db.chuvas.push({
+                id: `chv-2026-${n.data.replace(/-/g, '')}`,
+                data: n.data,
+                hora: n.hora,
+                mm: n.mm,
+                pluviometro: 'Pluviômetro 1',
+                local: 'Área experimental',
+                responsavel: 'Guilherme Dias Pereira',
+                observacoes: n.obs,
+                criadoEm: '2026-11-28T03:00:00.000Z'
+              });
+              addNov = true;
+            }
+          });
+          if (addNov) {
+            this.db.chuvas.sort((a, b) => a.data.localeCompare(b.data));
+          }
+        }
+
         this.saveDatabase();
       }
     } catch (e) {
