@@ -7272,7 +7272,7 @@ const AmadeusViews = {
         </button>
         <button class="clean-tab ${sub === 'lavoura' ? 'active' : ''}" onclick="AmadeusViews.setSipaSubTab('lavoura')"
           style="${sub === 'lavoura' ? '' : 'color:#b45309;'}">
-          🌽 Lavoura ${this.isSipaLavouraAutenticado() ? '🔓' : '🔒'}
+          🌽 Ensaio &amp; Lavoura ${this.isSipaLavouraAutenticado() ? '🔓' : '🔒'}
         </button>
         <button class="clean-tab ${sub === 'ferramentas' ? 'active' : ''}" onclick="AmadeusViews.setSipaSubTab('ferramentas')">
           🧮 Calculadoras
@@ -8625,12 +8625,12 @@ const AmadeusViews = {
     const core = window.AmadeusCore;
     const inp = document.getElementById('sipa-senha-input');
     const senha = inp ? inp.value.trim() : '';
-    if (senha === 'sipaamadeus0908') {
+    if (senha === 'amadeusspd' || senha === 'sipaamadeus0908') {
       this.sipaLavouraAutenticado = true;
       try {
         sessionStorage.setItem('amadeus_sipa_lavoura_auth', '1');
       } catch (err) {}
-      core.toast('🔓 Acesso liberado à Lavoura do Milho!', 'sucesso');
+      core.toast('🔓 Acesso liberado ao Ensaio Científico e Lavoura SIPA!', 'sucesso');
       this.renderMainContent();
     } else {
       const errEl = document.getElementById('sipa-senha-erro');
@@ -8641,7 +8641,7 @@ const AmadeusViews = {
         inp.focus();
         inp.select();
       }
-      core.toast('❌ Senha incorreta! Digite a senha definida para a lavoura.', 'aviso');
+      core.toast('❌ Senha incorreta! Digite a senha definida (amadeusspd).', 'aviso');
     }
   },
 
@@ -8650,7 +8650,7 @@ const AmadeusViews = {
     try {
       sessionStorage.removeItem('amadeus_sipa_lavoura_auth');
     } catch (err) {}
-    window.AmadeusCore.toast('🔒 Pasta da Lavoura bloqueada com sucesso.');
+    window.AmadeusCore.toast('🔒 Ensaio Científico e Lavoura bloqueados com sucesso.');
     this.renderMainContent();
   },
 
@@ -8686,23 +8686,23 @@ const AmadeusViews = {
 
   renderSubTabLavouraMilhoBloqueado() {
     return `
-      <div class="card" style="max-width:540px; margin:2rem auto; text-align:center; padding:2rem 1.5rem; border:2px dashed #f59e0b; border-radius:18px; background:linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); box-shadow:0 10px 25px -5px rgba(245, 158, 11, 0.1);">
+      <div class="card" style="max-width:560px; margin:2rem auto; text-align:center; padding:2rem 1.5rem; border:2px dashed #f59e0b; border-radius:18px; background:linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); box-shadow:0 10px 25px -5px rgba(245, 158, 11, 0.1);">
         <div style="width:72px; height:72px; border-radius:50%; background:#fef3c7; border:3px solid #fde68a; display:inline-flex; align-items:center; justify-content:center; font-size:2.2rem; margin-bottom:1rem;">
           🔒
         </div>
         <div style="display:inline-block; background:#fde68a; color:#92400e; font-size:0.74rem; font-weight:800; padding:0.25rem 0.8rem; border-radius:999px; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.75rem;">
-          ÁREA RESTRITA · PROTEÇÃO POR SENHA
+          ÁREA CIENTÍFICA RESTRITA · PROTEÇÃO POR SENHA
         </div>
         <h3 style="font-size:1.35rem; font-weight:800; color:#78350f; margin-bottom:0.4rem;">
-          Pasta Lavoura: Qualidade do Milho &amp; Planilha
+          Ensaio de Emergência &amp; Lavoura do Milho
         </h3>
-        <p style="font-size:0.85rem; color:#92400e; margin-bottom:1.5rem; line-height:1.45;">
-          Esta pasta contém dados científicos comparativos de <strong>Plantio Direto (SPD) vs. Convencional (SPC)</strong> e a <strong>Planilha de Acompanhamento do Milho</strong> solicitada pelo professor. Insira a senha de acesso para desbloquear:
+        <p style="font-size:0.86rem; color:#92400e; margin-bottom:1.5rem; line-height:1.45;">
+          Esta área contém o <strong>Ensaio Científico de Emergência (Faixas SPD × SPC)</strong> do plantio de 03/12, a coleta por parcelas e blocos, os atributos bromatológicos e a planilha de crescimento do milho. Digite a senha definida para desbloquear:
         </p>
 
         <form onsubmit="AmadeusViews.validarAcessoLavouraSipa(event)" style="max-width:380px; margin:0 auto; text-align:left;">
           <div class="form-group" style="margin-bottom:0.85rem;">
-            <label style="font-size:0.82rem; font-weight:700; color:#78350f;">Senha de Acesso da Pasta *</label>
+            <label style="font-size:0.82rem; font-weight:700; color:#78350f;">Senha de Acesso (amadeusspd) *</label>
             <div style="display:flex; gap:0.4rem;">
               <input type="password" id="sipa-senha-input" class="form-control" placeholder="Digite a senha..." required autofocus
                 style="border-color:#f59e0b; font-size:0.95rem; font-weight:600; letter-spacing:0.05em;" />
@@ -8711,22 +8711,22 @@ const AmadeusViews = {
               </button>
             </div>
             <div id="sipa-senha-erro" style="display:none; color:#dc2626; font-size:0.8rem; margin-top:0.4rem; font-weight:700;">
-              ❌ Senha incorreta! Digite a senha definida para a lavoura.
+              ❌ Senha incorreta! Digite a senha definida (amadeusspd).
             </div>
           </div>
 
           <div style="display:flex; gap:0.5rem; justify-content:center; margin-top:1.25rem;">
             <button type="submit" class="btn btn-primary" style="background:#d97706; border-color:#b45309; padding:0.6rem 1.4rem; font-weight:700;">
-              🔓 Desbloquear Pasta
+              🔓 Desbloquear Ensaio
             </button>
             <button type="button" class="btn btn-secondary" onclick="AmadeusViews.setSipaSubTab('mapa')">
-              Voltar ao Mapa
+              Voltar ao Croqui
             </button>
           </div>
         </form>
 
         <div style="margin-top:1.5rem; font-size:0.74rem; color:#b45309; border-top:1px solid #fed7aa; padding-top:0.8rem;">
-          💡 <em>O acesso permanecerá liberado durante a sua navegação na sessão atual até você fechar ou clicar em "Bloquear Pasta".</em>
+          💡 <em>A senha padrão é <strong>amadeusspd</strong>. O acesso permanecerá liberado durante a sua navegação na sessão atual até você fechar ou clicar em "Bloquear Pasta".</em>
         </div>
       </div>
     `;
@@ -8739,7 +8739,7 @@ const AmadeusViews = {
     const lavoura = core.db.sipa?.lavouraMilho || {};
     const atributos = lavoura.atributosQualidade || [];
     const planilha = lavoura.planilhaCrescimento || { colunas: [], linhas: [] };
-    const sec = this.sipaLavouraSection || 'atributos';
+    const sec = this.sipaLavouraSection || 'experimento';
 
     // Destaques de ganho no SPD
     const prodAttr = atributos.find((a) => a.id === 'atr-1') || { spd: 138.5, spc: 112.0 };
@@ -8757,22 +8757,25 @@ const AmadeusViews = {
       <div class="page-header-clean">
         <div>
           <div class="page-title">
-            🌽 Lavoura — Atributos do Milho &amp; Planilha
-            <span class="role-badge role-comum" style="font-size:0.72rem; font-weight:700;">Área Reservada SIPA</span>
+            🌽 Ensaio Científico — Emergência &amp; Qualidade do Milho (SIPA)
+            <span class="role-badge role-comum" style="font-size:0.72rem; font-weight:700;">Área Reservada (amadeusspd)</span>
           </div>
           <div class="page-subtitle">
-            Ensaio comparativo: Plantio Direto (SPD) × Convencional (SPC) &amp; planilha biométrica do professor
+            Ensaio em Faixas Divididas (03/12): Plantio Direto (SPD) × Convencional (SPC) · Parcelas e Blocos
           </div>
         </div>
         <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
           <button class="btn btn-sm btn-secondary" onclick="AmadeusViews.bloquearLavouraSipa()" title="Bloquear pasta com senha novamente" style="font-size:0.8rem;">
-            🔒 Bloquear Pasta
+            🔒 Bloquear Acesso
           </button>
         </div>
       </div>
 
       <!-- Navegação Interna da Lavoura (Segmented Control Clean) -->
       <div class="clean-tabs-nav">
+        <button class="clean-tab ${sec === 'experimento' ? 'active' : ''}" onclick="AmadeusViews.setSipaLavouraSection('experimento')">
+          🌱 Ensaio Emergência 5–7 DAE (Faixas SPD × SPC)
+        </button>
         <button class="clean-tab ${sec === 'atributos' ? 'active' : ''}" onclick="AmadeusViews.setSipaLavouraSection('atributos')">
           📊 Atributos de Qualidade (SPD × Convencional)
         </button>
@@ -8782,7 +8785,9 @@ const AmadeusViews = {
       </div>
 
       ${
-        sec === 'atributos'
+        sec === 'experimento'
+          ? this.renderExperimentoEmergenciaSipa()
+          : sec === 'atributos'
           ? `
         <!-- KPI Cards de Ganho no Plantio Direto -->
         <div class="kpi-grid">
@@ -9656,6 +9661,527 @@ const AmadeusViews = {
     core.saveDatabase('Restaurou planilha de crescimento padrão');
     core.toast('Planilha restaurada para o padrão inicial.');
     this.renderMainContent();
+  },
+
+  // ==========================================================================
+  // ENSAIO DE EMERGÊNCIA SIPA (FAIXAS SPD × SPC) — 5 a 7 DAE
+  // ==========================================================================
+  renderExperimentoEmergenciaSipa() {
+    const core = window.AmadeusCore;
+    if (!core.db.sipa.experimentoEmergencia) core.initExperimentoEmergencia();
+    const exp = core.db.sipa.experimentoEmergencia;
+    const cfg = exp.config || {};
+    const parcelas = exp.parcelas || [];
+    const stats = core.calcularEstatisticasExperimentoSipa();
+    const canCreate = core.canCreate();
+
+    const pctConcluido = stats.totalBlocos > 0 ? Math.round((stats.avaliadosTotal / stats.totalBlocos) * 100) : 0;
+
+    return `
+      <!-- Banner Informativo do Plantio e DAE -->
+      <div class="card" style="margin-bottom:1rem; border-left:4px solid #16a34a; background:linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem;">
+          <div>
+            <div style="display:inline-flex; align-items:center; gap:0.4rem; background:#dcfce7; color:#15803d; font-size:0.72rem; font-weight:800; padding:0.2rem 0.6rem; border-radius:999px; text-transform:uppercase; letter-spacing:0.04em;">
+              🌱 ${cfg.safra || 'Safra 2026/2027'} · Delineamento em Faixas Divididas (Strip-Plot)
+            </div>
+            <h3 style="font-size:1.15rem; font-weight:800; color:#14532d; margin:0.35rem 0 0.2rem 0;">
+              ${cfg.titulo || 'Ensaio de Emergência de Plântulas de Milho'}
+            </h3>
+            <div style="font-size:0.82rem; color:#475569; line-height:1.4;">
+              Área: <strong>${cfg.gleba || 'Gleba SPD 01 (1,50 ha)'}</strong> · Cultura: <strong>${cfg.cultura || 'Milho + Braquiária'}</strong><br/>
+              📅 <strong>Data do Plantio:</strong> 03/12/2026 · 🔍 <strong>Janela de Avaliação VE:</strong> 08/12 a 10/12/2026 (5 a 7 DAE)
+            </div>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-sm btn-secondary" onclick="AmadeusViews.abrirModalConfigExperimentoSipa()" style="font-size:0.8rem;">
+              ⚙️ Configurar Parcelas &amp; Blocos
+            </button>
+            <button class="btn btn-sm btn-primary" onclick="AmadeusViews.exportarCsvExperimentoEmergencia()" style="font-size:0.8rem;">
+              📥 Exportar CSV (Estatística/R/Sisvar)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo Estatístico em Tempo Real (KPIs) -->
+      <div class="kpi-grid">
+        <div class="kpi-card" style="border-top:4px solid #16a34a;">
+          <div class="kpi-label">Média Emergência SPD (Direto)</div>
+          <div class="kpi-value" style="color:#16a34a;">
+            ${stats.mediaSpd !== null ? stats.mediaSpd + '%' : '—'}
+          </div>
+          <div class="kpi-sub">
+            ${stats.avaliadosSpd} bloco(s) avaliado(s) sob palhada
+          </div>
+        </div>
+
+        <div class="kpi-card amber" style="border-top:4px solid #d97706;">
+          <div class="kpi-label">Média Emergência SPC (Convencional)</div>
+          <div class="kpi-value" style="color:#d97706;">
+            ${stats.mediaSpc !== null ? stats.mediaSpc + '%' : '—'}
+          </div>
+          <div class="kpi-sub">
+            ${stats.avaliadosSpc} bloco(s) avaliado(s) em solo gradado
+          </div>
+        </div>
+
+        <div class="kpi-card blue" style="border-top:4px solid #0284c7;">
+          <div class="kpi-label">Diferença Estande Inicial</div>
+          <div class="kpi-value" style="color:${stats.diferenca >= 0 ? '#0284c7' : '#dc2626'};">
+            ${stats.diferenca !== null ? (stats.diferenca >= 0 ? '+' : '') + stats.diferenca + '%' : '—'}
+          </div>
+          <div class="kpi-sub">
+            ${stats.diferenca !== null ? (stats.diferenca >= 0 ? 'Vantagem do Plantio Direto' : 'Vantagem do Convencional') : 'Calculado após coletas'}
+          </div>
+        </div>
+
+        <div class="kpi-card" style="border-top:4px solid #6366f1;">
+          <div class="kpi-label">Progresso da Coleta de Campo</div>
+          <div class="kpi-value" style="color:#6366f1;">${pctConcluido}%</div>
+          <div class="kpi-sub">
+            ${stats.avaliadosTotal} de ${stats.totalBlocos} blocos registrados
+          </div>
+        </div>
+      </div>
+
+      <!-- Croqui Interativo em Faixas Divididas (Strip-Plot) -->
+      <div class="card" style="margin-top:1.25rem;">
+        <div class="card-header" style="flex-wrap:wrap; gap:0.5rem; justify-content:space-between;">
+          <div>
+            <div class="card-title">📐 Croqui Experimental de Coleta por Faixas Horizontais</div>
+            <div style="font-size:0.8rem; color:var(--slate-500);">
+              Toque no bloco para registrar a contagem de plantas emergidas no campo (5 a 7 DAE).
+            </div>
+          </div>
+          <div style="font-size:0.75rem; color:#64748b; background:#f1f5f9; padding:0.3rem 0.6rem; border-radius:6px;">
+            Amostra padrão: <strong>${cfg.sementesPorBlocoPadrao || 20} sementes/bloco</strong>
+          </div>
+        </div>
+
+        <!-- Cabeçalho Visual da Divisão Central da Gleba -->
+        <div style="display:grid; grid-template-columns: 1fr 2px 1fr; gap:0.5rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px 10px 0 0; padding:0.6rem 0.75rem; margin-bottom:0.5rem; align-items:center;">
+          <div style="text-align:center; font-weight:800; font-size:0.85rem; color:#15803d; display:flex; align-items:center; justify-content:center; gap:0.35rem;">
+            <span>🟢 LADO OESTE: PLANTIO DIRETO (SPD)</span>
+            <span style="font-size:0.72rem; font-weight:600; color:#166534; background:#dcfce7; padding:0.15rem 0.45rem; border-radius:4px;">Sob Palhada</span>
+          </div>
+          <div style="height:100%; background:#94a3b8; width:2px;"></div>
+          <div style="text-align:center; font-weight:800; font-size:0.85rem; color:#b45309; display:flex; align-items:center; justify-content:center; gap:0.35rem;">
+            <span>🟤 LADO LESTE: CONVENCIONAL (SPC)</span>
+            <span style="font-size:0.72rem; font-weight:600; color:#92400e; background:#fef3c7; padding:0.15rem 0.45rem; border-radius:4px;">Solo Gradado</span>
+          </div>
+        </div>
+
+        <!-- Linha da Divisória Central com Placa -->
+        <div style="text-align:center; margin:-0.2rem 0 0.6rem 0;">
+          <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#e2e8f0; padding:0.15rem 0.6rem; border-radius:999px;">
+            ⚡ Linha Divisória Central (Divisão ao meio da Gleba de 1,50 ha)
+          </span>
+        </div>
+
+        <!-- Lista das Parcelas Horizontais -->
+        <div style="display:flex; flex-direction:column; gap:0.85rem;">
+          ${parcelas.map((p) => {
+            const avalSpd = p.blocosSpd.filter(b => b.plantasEmergidas !== null);
+            const avalSpc = p.blocosSpc.filter(b => b.plantasEmergidas !== null);
+            const mediaSpd = avalSpd.length > 0 ? (avalSpd.reduce((s, b) => s + b.taxaEmergenciaPct, 0) / avalSpd.length).toFixed(1) : null;
+            const mediaSpc = avalSpc.length > 0 ? (avalSpc.reduce((s, b) => s + b.taxaEmergenciaPct, 0) / avalSpc.length).toFixed(1) : null;
+
+            return `
+              <div style="border:1px solid #cbd5e1; border-radius:12px; background:#ffffff; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <!-- Faixa Identificadora da Parcela -->
+                <div style="background:#f1f5f9; padding:0.45rem 0.85rem; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+                  <div style="font-weight:800; font-size:0.84rem; color:#1e293b; display:flex; align-items:center; gap:0.4rem;">
+                    <span>📍</span>
+                    <span>${p.nome}</span>
+                    <span style="font-size:0.72rem; color:#64748b; font-weight:600;">(Faixa cortando Leste-Oeste)</span>
+                  </div>
+                  <div style="font-size:0.75rem; color:#475569; display:flex; gap:0.75rem; font-weight:700;">
+                    <span>Média SPD: <strong style="color:#15803d;">${mediaSpd !== null ? mediaSpd + '%' : '—'}</strong></span>
+                    <span>|</span>
+                    <span>Média SPC: <strong style="color:#b45309;">${mediaSpc !== null ? mediaSpc + '%' : '—'}</strong></span>
+                  </div>
+                </div>
+
+                <!-- Grid de Blocos: Lado SPD e Lado SPC -->
+                <div style="display:grid; grid-template-columns: 1fr 2px 1fr; gap:0.5rem; padding:0.75rem; align-items:stretch;">
+                  <!-- Lado SPD (Esquerda) -->
+                  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap:0.5rem;">
+                    ${p.blocosSpd.map(b => this.renderCardBlocoExperimento(p.numero, 'SPD', b)).join('')}
+                  </div>
+
+                  <!-- Linha Divisória Vertical Central -->
+                  <div style="background:repeating-linear-gradient(to bottom, #94a3b8 0, #94a3b8 6px, transparent 6px, transparent 12px); width:2px;"></div>
+
+                  <!-- Lado SPC (Direita) -->
+                  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap:0.5rem;">
+                    ${p.blocosSpc.map(b => this.renderCardBlocoExperimento(p.numero, 'SPC', b)).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  renderCardBlocoExperimento(parcelaNum, sistema, bloco) {
+    const isSpd = sistema === 'SPD';
+    const isAvaliado = bloco.plantasEmergidas !== null;
+
+    if (isAvaliado) {
+      return `
+        <div onclick="AmadeusViews.abrirModalColetaEmergencia(${parcelaNum}, '${sistema}', ${bloco.numero})"
+          style="cursor:pointer; padding:0.55rem 0.45rem; border-radius:8px; border:1.5px solid ${isSpd ? '#86efac' : '#fde68a'}; background:${isSpd ? '#f0fdf4' : '#fffbeb'}; text-align:center; transition:all 0.15s ease;"
+          onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+          <div style="font-size:0.75rem; font-weight:800; color:${isSpd ? '#166534' : '#92400e'};">
+            Bloco ${bloco.numero} (${sistema})
+          </div>
+          <div style="font-size:1.05rem; font-weight:900; color:${isSpd ? '#15803d' : '#b45309'}; margin:0.15rem 0;">
+            ${bloco.plantasEmergidas} / ${bloco.sementesAvaliadas}
+          </div>
+          <div style="display:inline-block; font-size:0.72rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px; background:${isSpd ? '#dcfce7' : '#fef3c7'}; color:${isSpd ? '#14532d' : '#78350f'};">
+            ${bloco.taxaEmergenciaPct}% VE
+          </div>
+          <div style="font-size:0.65rem; color:#64748b; margin-top:0.2rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+            ${bloco.dae ? bloco.dae + ' DAE' : ''} ${bloco.obs ? '· ' + bloco.obs : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div onclick="AmadeusViews.abrirModalColetaEmergencia(${parcelaNum}, '${sistema}', ${bloco.numero})"
+        style="cursor:pointer; padding:0.55rem 0.45rem; border-radius:8px; border:1.5px dashed ${isSpd ? '#cbd5e1' : '#cbd5e1'}; background:#ffffff; text-align:center; transition:all 0.15s ease;"
+        onmouseover="this.style.borderColor='${isSpd ? '#16a34a' : '#d97706'}'; this.style.background='${isSpd ? '#f0fdf4' : '#fffbeb'}'" onmouseout="this.style.borderColor='#cbd5e1'; this.style.background='#ffffff'">
+        <div style="font-size:0.75rem; font-weight:700; color:#475569;">
+          Bloco ${bloco.numero} (${sistema})
+        </div>
+        <div style="font-size:0.8rem; font-weight:800; color:${isSpd ? '#16a34a' : '#d97706'}; margin:0.35rem 0;">
+          ➕ Coletar
+        </div>
+        <div style="font-size:0.68rem; color:#94a3b8;">
+          — / ${bloco.sementesAvaliadas} sem.
+        </div>
+      </div>
+    `;
+  },
+
+  abrirModalColetaEmergencia(parcelaNum, sistema, blocoNum) {
+    const core = window.AmadeusCore;
+    if (!core.db.sipa.experimentoEmergencia) core.initExperimentoEmergencia();
+    const exp = core.db.sipa.experimentoEmergencia;
+    const parcela = exp.parcelas.find(p => p.numero === Number(parcelaNum));
+    if (!parcela) return;
+    const lista = sistema === 'SPD' ? parcela.blocosSpd : parcela.blocosSpc;
+    const bloco = lista.find(b => b.numero === Number(blocoNum));
+    if (!bloco) return;
+
+    const isSpd = sistema === 'SPD';
+    const sementes = bloco.sementesAvaliadas || exp.config.sementesPorBlocoPadrao || 20;
+    const emergidas = bloco.plantasEmergidas !== null ? bloco.plantasEmergidas : 0;
+    const daeAtual = bloco.dae || 6;
+    const dataLeitura = bloco.dataLeitura || new Date().toISOString().split('T')[0];
+
+    const html = `
+      <form onsubmit="AmadeusViews.salvarFormularioEmergencia(event, false, ${parcelaNum}, '${sistema}', ${blocoNum})" style="display:flex; flex-direction:column; gap:0.85rem;">
+        <div style="background:${isSpd ? '#f0fdf4' : '#fffbeb'}; border:1px solid ${isSpd ? '#bbf7d0' : '#fde68a'}; border-radius:10px; padding:0.65rem 0.85rem;">
+          <div style="font-size:0.75rem; font-weight:800; color:${isSpd ? '#15803d' : '#92400e'}; text-transform:uppercase;">
+            ${isSpd ? '🟢 Plantio Direto (SPD)' : '🟤 Plantio Convencional (SPC)'} · ${parcela.nome}
+          </div>
+          <div style="font-size:1.1rem; font-weight:900; color:#0f172a;">
+            Amostra: Bloco 0${blocoNum} (${sistema})
+          </div>
+          <div style="font-size:0.75rem; color:#64748b;">
+            Plantio em 03/12/2026 · Janela ideal: 5 a 7 DAE (08/12 a 10/12/2026)
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.6rem;">
+          <div class="form-group">
+            <label style="font-size:0.78rem; font-weight:700;">Data da Leitura *</label>
+            <input type="date" id="emg-data" class="form-control" value="${dataLeitura}" required />
+          </div>
+          <div class="form-group">
+            <label style="font-size:0.78rem; font-weight:700;">DAE (Dias Após Emergência)</label>
+            <div style="display:flex; gap:0.25rem;">
+              ${[5, 6, 7].map(d => `
+                <button type="button" class="btn btn-sm ${daeAtual === d ? 'btn-primary' : 'btn-secondary'}"
+                  style="flex:1; padding:0.35rem 0; font-size:0.78rem;" onclick="document.getElementById('emg-dae').value=${d}; this.parentElement.querySelectorAll('button').forEach(b=>b.className='btn btn-sm btn-secondary'); this.className='btn btn-sm btn-primary';">
+                  ${d} DAE
+                </button>
+              `).join('')}
+            </div>
+            <input type="hidden" id="emg-dae" value="${daeAtual}" />
+          </div>
+        </div>
+
+        <!-- Contador Touch Ergonômico de Plantas Emergidas -->
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:0.85rem; text-align:center;">
+          <label style="font-size:0.82rem; font-weight:800; color:#1e293b; display:block; margin-bottom:0.4rem;">
+            🌱 Plantas Emergidas com Coleóptilo Visível (VE) *
+          </label>
+          <div style="display:flex; align-items:center; justify-content:center; gap:0.75rem; margin:0.35rem 0;">
+            <button type="button" class="btn btn-secondary" onclick="AmadeusViews.ajustarContadorEmergencia(-1)"
+              style="width:48px; height:48px; font-size:1.5rem; font-weight:900; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+              −
+            </button>
+            <input type="number" id="emg-plantas" class="form-control" value="${emergidas}" min="0" max="${sementes}" required
+              style="width:90px; height:48px; font-size:1.6rem; font-weight:900; text-align:center; border:2px solid ${isSpd ? '#16a34a' : '#d97706'}; border-radius:10px;"
+              oninput="AmadeusViews.ajustarContadorEmergencia(0)" />
+            <button type="button" class="btn btn-primary" onclick="AmadeusViews.ajustarContadorEmergencia(1)"
+              style="width:48px; height:48px; font-size:1.5rem; font-weight:900; border-radius:50%; display:flex; align-items:center; justify-content:center; background:${isSpd ? '#16a34a' : '#d97706'}; border-color:${isSpd ? '#15803d' : '#b45309'};">
+              +
+            </button>
+          </div>
+          <div style="display:flex; justify-content:center; align-items:center; gap:0.5rem; margin-top:0.35rem;">
+            <span style="font-size:0.78rem; color:#64748b;">De um total de:</span>
+            <input type="number" id="emg-sementes" value="${sementes}" min="1" max="200"
+              style="width:60px; padding:0.15rem 0.35rem; font-size:0.8rem; font-weight:700; text-align:center; border:1px solid #cbd5e1; border-radius:6px;"
+              oninput="AmadeusViews.ajustarContadorEmergencia(0)" />
+            <span style="font-size:0.78rem; color:#64748b;">sementes avaliadas</span>
+          </div>
+          <div id="emg-pct-live" style="font-size:1.2rem; font-weight:900; color:${isSpd ? '#15803d' : '#b45309'}; margin-top:0.4rem;">
+            ${((emergidas / sementes) * 100).toFixed(1)}% de Emergência
+          </div>
+        </div>
+
+        <!-- Tags Rápidas de Campo (1 Toque) -->
+        <div class="form-group">
+          <label style="font-size:0.78rem; font-weight:700;">Observação Rápida de Campo (Opcional)</label>
+          <div style="display:flex; flex-wrap:wrap; gap:0.3rem; margin-bottom:0.4rem;">
+            ${['Germinação uniforme', 'Palhada espessa', 'Solo úmido', 'Solo ressecado', 'Semente aparente', 'Ataque de lagarta'].map(tag => `
+              <button type="button" class="btn btn-sm btn-secondary" style="font-size:0.7rem; padding:0.2rem 0.5rem;"
+                onclick="AmadeusViews.adicionarTagObsEmergencia('${tag}')">
+                + ${tag}
+              </button>
+            `).join('')}
+          </div>
+          <input type="text" id="emg-obs" class="form-control" placeholder="Outras notas agronômicas do bloco..." value="${bloco.obs || ''}" />
+        </div>
+
+        <div class="form-group">
+          <label style="font-size:0.78rem; font-weight:700;">Responsável pela Leitura</label>
+          <input type="text" id="emg-resp" class="form-control" value="${bloco.responsavel || (core.currentUser ? core.currentUser.nome : 'Aluno / Bolsista')}" required />
+        </div>
+
+        <div style="display:flex; gap:0.5rem; justify-content:flex-end; margin-top:0.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="AmadeusViews.fecharModal()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary" style="background:${isSpd ? '#16a34a' : '#d97706'}; border-color:${isSpd ? '#15803d' : '#b45309'};">
+            💾 Salvar Bloco
+          </button>
+          <button type="button" class="btn btn-primary" onclick="AmadeusViews.salvarFormularioEmergencia(null, true, ${parcelaNum}, '${sistema}', ${blocoNum})"
+            style="background:#0284c7; border-color:#0369a1;">
+            💾 Salvar &amp; Próximo ➡️
+          </button>
+        </div>
+      </form>
+    `;
+
+    this.abrirModalGenerico(`🌱 Coleta de Emergência — P0${parcelaNum} · Bloco 0${blocoNum}`, html);
+  },
+
+  ajustarContadorEmergencia(delta) {
+    const inpP = document.getElementById('emg-plantas');
+    const inpS = document.getElementById('emg-sementes');
+    const lblPct = document.getElementById('emg-pct-live');
+    if (!inpP || !inpS) return;
+
+    const s = Math.max(1, parseInt(inpS.value) || 20);
+    let p = Math.max(0, parseInt(inpP.value) || 0) + delta;
+    if (p > s) p = s;
+    if (p < 0) p = 0;
+    inpP.value = p;
+
+    if (lblPct) {
+      lblPct.textContent = ((p / s) * 100).toFixed(1) + '% de Emergência';
+    }
+  },
+
+  adicionarTagObsEmergencia(tag) {
+    const inp = document.getElementById('emg-obs');
+    if (!inp) return;
+    if (inp.value.trim().length > 0) {
+      if (!inp.value.includes(tag)) inp.value += ', ' + tag;
+    } else {
+      inp.value = tag;
+    }
+  },
+
+  salvarFormularioEmergencia(e, proximo = false, parcelaNum, sistema, blocoNum) {
+    if (e && e.preventDefault) e.preventDefault();
+    const core = window.AmadeusCore;
+
+    const plantasEmergidas = document.getElementById('emg-plantas')?.value;
+    const sementesAvaliadas = document.getElementById('emg-sementes')?.value;
+    const dataLeitura = document.getElementById('emg-data')?.value;
+    const dae = document.getElementById('emg-dae')?.value;
+    const obs = document.getElementById('emg-obs')?.value;
+    const responsavel = document.getElementById('emg-resp')?.value;
+
+    if (plantasEmergidas === undefined || plantasEmergidas === '') {
+      core.toast('Informe o número de plantas emergidas.', 'aviso');
+      return;
+    }
+
+    core.salvarBlocoEmergencia({
+      parcelaNum,
+      sistema,
+      blocoNum,
+      plantasEmergidas,
+      sementesAvaliadas,
+      dataLeitura,
+      dae,
+      obs,
+      responsavel
+    });
+
+    core.toast(`✅ Bloco 0${blocoNum} (${sistema} - Parcela 0${parcelaNum}) salvo com sucesso!`, 'sucesso');
+    this.fecharModal();
+    this.renderMainContent();
+
+    if (proximo) {
+      // Abre o próximo bloco da sequência
+      const exp = core.db.sipa.experimentoEmergencia;
+      const cfg = exp.config || {};
+      const maxBlocos = cfg.numBlocosPorLado || 4;
+      const maxParcelas = cfg.numParcelas || 4;
+
+      let proxBloco = blocoNum + 1;
+      let proxSistema = sistema;
+      let proxParcela = parcelaNum;
+
+      if (proxBloco > maxBlocos) {
+        if (sistema === 'SPD') {
+          // Passa para o lado SPC da mesma parcela
+          proxSistema = 'SPC';
+          proxBloco = 1;
+        } else {
+          // Passa para a próxima parcela no SPD
+          proxSistema = 'SPD';
+          proxBloco = 1;
+          proxParcela = parcelaNum + 1;
+        }
+      }
+
+      if (proxParcela <= maxParcelas) {
+        setTimeout(() => {
+          this.abrirModalColetaEmergencia(proxParcela, proxSistema, proxBloco);
+        }, 120);
+      } else {
+        core.toast('🎉 Todos os blocos de todas as parcelas foram percorridos!', 'sucesso');
+      }
+    }
+  },
+
+  abrirModalConfigExperimentoSipa() {
+    const core = window.AmadeusCore;
+    if (!core.db.sipa.experimentoEmergencia) core.initExperimentoEmergencia();
+    const cfg = core.db.sipa.experimentoEmergencia.config || {};
+
+    const html = `
+      <form onsubmit="AmadeusViews.salvarConfigExperimentoSipa(event)" style="display:flex; flex-direction:column; gap:0.85rem;">
+        <div style="font-size:0.82rem; color:#64748b; line-height:1.4;">
+          Ajuste as dimensões do ensaio experimental conforme a marcação das estacas e linhas no campo. <em>Os blocos já avaliados serão preservados.</em>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.65rem;">
+          <div class="form-group">
+            <label style="font-size:0.78rem; font-weight:700;">Nº de Parcelas Horizontais *</label>
+            <input type="number" id="cfg-parcelas" class="form-control" value="${cfg.numParcelas || 4}" min="1" max="10" required />
+            <small style="font-size:0.7rem; color:#64748b;">Faixas que cortam SPD e SPC</small>
+          </div>
+          <div class="form-group">
+            <label style="font-size:0.78rem; font-weight:700;">Nº de Blocos por Lado *</label>
+            <input type="number" id="cfg-blocos" class="form-control" value="${cfg.numBlocosPorLado || 4}" min="1" max="10" required />
+            <small style="font-size:0.7rem; color:#64748b;">Repetições dentro de cada sistema</small>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.65rem;">
+          <div class="form-group">
+            <label style="font-size:0.78rem; font-weight:700;">Sementes por Amostra / Bloco *</label>
+            <input type="number" id="cfg-sementes" class="form-control" value="${cfg.sementesPorBlocoPadrao || 20}" min="5" max="200" required />
+            <small style="font-size:0.7rem; color:#64748b;">Padrão: 20 sementes avaliadas</small>
+          </div>
+          <div class="form-group">
+            <label style="font-size:0.78rem; font-weight:700;">Data do Plantio *</label>
+            <input type="date" id="cfg-data-plantio" class="form-control" value="${cfg.dataPlantio || '2026-12-03'}" required />
+            <small style="font-size:0.7rem; color:#64748b;">Quinta-feira (03/12/2026)</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label style="font-size:0.78rem; font-weight:700;">Local e Gleba Experimental</label>
+          <input type="text" id="cfg-gleba" class="form-control" value="${cfg.gleba || 'Gleba SPD 01 (1,50 ha) · Campus IF Baiano'}" />
+        </div>
+
+        <div style="display:flex; gap:0.5rem; justify-content:flex-end; margin-top:0.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="AmadeusViews.fecharModal()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary">
+            💾 Salvar Configuração
+          </button>
+        </div>
+      </form>
+    `;
+
+    this.abrirModalGenerico('⚙️ Configurar Parcelas e Blocos do Ensaio', html);
+  },
+
+  salvarConfigExperimentoSipa(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const core = window.AmadeusCore;
+    const nP = parseInt(document.getElementById('cfg-parcelas')?.value) || 4;
+    const nB = parseInt(document.getElementById('cfg-blocos')?.value) || 4;
+    const sem = parseInt(document.getElementById('cfg-sementes')?.value) || 20;
+    const dataP = document.getElementById('cfg-data-plantio')?.value || '2026-12-03';
+    const gleba = document.getElementById('cfg-gleba')?.value || 'Gleba SPD 01 (1,50 ha) · Campus IF Baiano';
+
+    core.reconfigurarExperimentoEmergencia(nP, nB, sem, dataP);
+    if (core.db.sipa.experimentoEmergencia?.config) {
+      core.db.sipa.experimentoEmergencia.config.gleba = gleba;
+      core.saveDatabase('Atualização de dados da gleba SIPA');
+    }
+
+    core.toast(`⚙️ Experimento reconfigurado: ${nP} parcelas × ${nB} blocos por sistema!`, 'sucesso');
+    this.fecharModal();
+    this.renderMainContent();
+  },
+
+  exportarCsvExperimentoEmergencia() {
+    const core = window.AmadeusCore;
+    if (!core.db.sipa.experimentoEmergencia) core.initExperimentoEmergencia();
+    const exp = core.db.sipa.experimentoEmergencia;
+    const parcelas = exp.parcelas || [];
+
+    let csv = '\uFEFF'; // BOM para Excel abrir acentos em UTF-8
+    csv += 'Parcela;Sistema;Bloco;DAE;Data_Leitura;Sementes_Avaliadas;Plantas_Emergidas;Taxa_Emergencia_Pct;Responsavel;Observacoes\r\n';
+
+    parcelas.forEach(p => {
+      p.blocosSpd.forEach(b => {
+        csv += `"${p.nome}";"SPD";"${b.numero}";"${b.dae || ''}";"${b.dataLeitura || ''}";"${b.sementesAvaliadas || ''}";"${b.plantasEmergidas !== null ? b.plantasEmergidas : ''}";"${b.taxaEmergenciaPct !== null ? b.taxaEmergenciaPct : ''}";"${b.responsavel || ''}";"${b.obs || ''}"\r\n`;
+      });
+      p.blocosSpc.forEach(b => {
+        csv += `"${p.nome}";"SPC";"${b.numero}";"${b.dae || ''}";"${b.dataLeitura || ''}";"${b.sementesAvaliadas || ''}";"${b.plantasEmergidas !== null ? b.plantasEmergidas : ''}";"${b.taxaEmergenciaPct !== null ? b.taxaEmergenciaPct : ''}";"${b.responsavel || ''}";"${b.obs || ''}"\r\n`;
+      });
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ensaio_emergencia_sipa_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    core.toast('📥 Planilha de dados experimentais baixada com sucesso (.csv)!');
   },
 
   // ==========================================================================
