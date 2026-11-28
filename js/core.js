@@ -168,16 +168,6 @@ const AmadeusCore = {
       }
     });
 
-    // Garante que as 43 atividades consolidadas do Diário de Campo e os 19 participantes estejam carregados
-    if (!this.db.atividades.some((a) => a.id === 'atv-pdf-01')) {
-      const seed = window.AMADEUS_SEED.getInitialDatabase();
-      this.db.atividades = seed.atividades;
-      this.db.pessoas = seed.pessoas;
-      if (!this.db.animais || this.db.animais.length === 0 || !this.db.animais.some((a) => a.nome === 'Boreal')) {
-        this.db.animais = seed.animais;
-      }
-    }
-
     if (!this.db.producaoEstoqueFinanceiro || typeof this.db.producaoEstoqueFinanceiro !== 'object') {
       this.db.producaoEstoqueFinanceiro = { producao: [], estoque: [], financeiro: [] };
     } else {
@@ -452,11 +442,6 @@ const AmadeusCore = {
           this.db.configuracoes.subtitulo = 'Ambiente de Aprendizado e Desenvolvimento em SIPA na Bahia · IF Baiano';
         }
         this.normalizarUsuarios();
-        // Garante que todos os 187 registros de 2025 e 2026 estejam presentes
-        if (!this.db.chuvas || this.db.chuvas.length < 180) {
-          const seed = window.AMADEUS_SEED.getInitialDatabase();
-          this.db.chuvas = seed.chuvas;
-        }
         this.saveDatabase();
       } else {
         this.db = window.AMADEUS_SEED.getInitialDatabase();
@@ -497,9 +482,13 @@ const AmadeusCore = {
         if (res.ok) {
           const remoteDb = await res.json();
           if (remoteDb && remoteDb.chuvas && remoteDb.chuvas.length >= 187) {
-            this.db = remoteDb;
-            this.normalizarUsuarios();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.db));
+            const localTime = new Date(this.db?.atualizadoEm || 0).getTime();
+            const remoteTime = new Date(remoteDb.atualizadoEm || 0).getTime();
+            if (remoteTime > localTime) {
+              this.db = remoteDb;
+              this.normalizarUsuarios();
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(this.db));
+            }
           }
         }
       }
