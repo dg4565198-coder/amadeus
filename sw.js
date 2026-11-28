@@ -1,4 +1,4 @@
-const CACHE_NAME = 'amadeus-pwa-v38';
+const CACHE_NAME = 'amadeus-pwa-v39';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
