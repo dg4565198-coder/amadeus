@@ -491,9 +491,6 @@ const AmadeusViews = {
         break;
       case 'sipa':
         el.innerHTML = this.viewSipa();
-        if ((this.sipaSubTab || 'mapa') === 'mapa') {
-          setTimeout(() => this.inicializarMapaSipa(), 80);
-        }
         break;
       case 'pluviometria':
         el.innerHTML = this.viewPluviometria();
@@ -7187,9 +7184,6 @@ const AmadeusViews = {
   setSipaSubTab(aba) {
     this.sipaSubTab = aba;
     this.renderMainContent();
-    if (aba === 'mapa') {
-      setTimeout(() => this.inicializarMapaSipa(), 80);
-    }
   },
 
   viewSipa() {
@@ -7268,7 +7262,7 @@ const AmadeusViews = {
       <!-- Sub-navegação em Segmented Control (Pills Modernas) -->
       <div class="clean-tabs-nav">
         <button class="clean-tab ${sub === 'mapa' ? 'active' : ''}" onclick="AmadeusViews.setSipaSubTab('mapa')">
-          🗺️ Mapa &amp; Fotos
+          📐 Croqui &amp; Área (1,50 ha)
         </button>
         <button class="clean-tab ${sub === 'plantios' ? 'active' : ''}" onclick="AmadeusViews.setSipaSubTab('plantios')">
           🌾 Plantios (${plantios.length})
@@ -7532,17 +7526,18 @@ const AmadeusViews = {
         : imagens.filter((img) => (img.categoria || '').toLowerCase().includes(filtro.toLowerCase()));
 
     const pontos = mapaArea.pontosMarcados || [];
+    const croquiOficial = imagens.find((img) => img.categoria === 'Croqui Técnico' || img.id === 'croqui-padrao-1') || imagens[0];
 
     return `
-      <!-- Barra Superior de Ações do Módulo de Mapa / Área -->
+      <!-- Barra Superior de Ações do Módulo de Área / Croqui -->
       <div class="card" style="margin-bottom:1.15rem; padding:1.15rem 1.35rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
           <div style="max-width:620px;">
             <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.25rem;">
-              <span class="badge" style="background:#e0f2fe; color:#0369a1; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:0.2rem 0.5rem; border-radius:4px;">
-                📍 Cartografia Agrícola &amp; Georreferenciamento
+              <span class="badge" style="background:#dcfce7; color:#15803d; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:0.2rem 0.5rem; border-radius:4px;">
+                📐 Zoneamento SIPA &amp; Croqui Agronômico
               </span>
-              <span style="font-size:0.75rem; color:#64748b;">· IF Baiano</span>
+              <span style="font-size:0.75rem; color:#64748b;">· Campus IF Baiano</span>
             </div>
             <h2 style="font-size:1.25rem; font-weight:800; color:var(--slate-900); margin:0 0 0.25rem 0; line-height:1.3;">
               ${mapaArea.nomeArea}
@@ -7552,62 +7547,67 @@ const AmadeusViews = {
             </p>
           </div>
 
-          <!-- Ações Padronizadas e Harmoniosas -->
+          <!-- Ações Rápidas -->
           <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem; flex-wrap:wrap;">
             <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
               ${
                 canCreate
                   ? `
                 <button class="btn btn-sm btn-primary" onclick="AmadeusViews.abrirModalEditarAreaSipa()" style="font-weight:700;">
-                  ✏️ Editar Gleba
+                  ✏️ Editar Ficha da Gleba
                 </button>
                 <button class="btn btn-sm btn-outline-secondary" onclick="AmadeusViews.abrirModalImagemAreaSipa()">
-                  📷 Foto / Croqui
+                  📷 + Foto / Croqui
                 </button>
               `
                   : ''
               }
-              <button class="btn btn-sm btn-outline-secondary" onclick="AmadeusViews.copiarCoordenadasAreaSipa()" title="Copiar coordenadas e link para WhatsApp">
+              <button class="btn btn-sm btn-outline-secondary" onclick="AmadeusViews.copiarCoordenadasAreaSipa()" title="Copiar ficha técnica para WhatsApp">
                 📋 Compartilhar
               </button>
             </div>
+            ${
+              mapaArea.linkGoogleMaps
+                ? `
             <div style="display:flex; gap:0.45rem; align-items:center;">
               <a href="${mapaArea.linkGoogleMaps}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-secondary" style="font-size:0.75rem; text-decoration:none;">
-                🗺️ Google Maps ↗
-              </a>
-              <a href="${mapaArea.linkGoogleEarth}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-secondary" style="font-size:0.75rem; text-decoration:none;">
-                🌐 Google Earth 3D ↗
+                📍 Localização GPS no Maps ↗
               </a>
             </div>
+            `
+                : ''
+            }
           </div>
         </div>
       </div>
 
-      <!-- MAPA INTERATIVO SATÉLITE LEAFLET -->
-      <div class="sipa-map-wrapper">
-        <div class="sipa-map-toolbar">
-          <div style="display:flex; align-items:center; gap:0.55rem;">
-            <span style="font-size:1.25rem;">🛰️</span>
+      <!-- CROQUI TÉCNICO & ZONEAMENTO AGROECOLÓGICO DA GLEBA (1,50 HA) -->
+      <div class="card sipa-croqui-wrapper" style="margin-bottom:1.25rem; padding:0; overflow:hidden;">
+        <div class="sipa-croqui-toolbar">
+          <div style="display:flex; align-items:center; gap:0.6rem;">
+            <span style="font-size:1.35rem;">📐</span>
             <div>
-              <strong style="font-size:0.92rem; color:var(--slate-900);">Satélite de Alta Resolução</strong>
-              <span class="badge" style="background:#dcfce7; color:#15803d; font-size:0.7rem; font-weight:700; margin-left:0.35rem; padding:0.15rem 0.45rem; border-radius:4px;">Esri HD · Ao Vivo</span>
-              <div style="font-size:0.74rem; color:var(--slate-500); margin-top:0.1rem;">
-                Delimitação agronômica da Gleba SPD 01 (1,50 ha) e pontos de interesse no Campus
+              <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                <strong style="font-size:0.96rem; color:var(--slate-900);">Croqui Esquemático Técnico Oficial (1,50 ha)</strong>
+                <span class="badge" style="background:#dcfce7; color:#15803d; font-size:0.7rem; font-weight:700; padding:0.18rem 0.45rem; border-radius:4px;">Zoneamento SIPA · IF Baiano</span>
+              </div>
+              <div style="font-size:0.75rem; color:var(--slate-500); margin-top:0.15rem;">
+                Gleba SPD 01 (Milho + Braquiária) · Piquete ILP · Linhas de 50 cm · Pluviômetro Oficial · Acesso Interno
               </div>
             </div>
           </div>
-          <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-secondary" onclick="AmadeusViews.recentralizarMapaSipa()" title="Centralizar na Gleba Experimental">
-              🎯 Centralizar
+          <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="AmadeusViews.abrirModalZoomCroqui()" title="Ampliar croqui em tela cheia">
+              🔍 Ver em Tela Cheia
             </button>
-            <button class="btn btn-sm btn-secondary" onclick="AmadeusViews.capturarGpsAreaSipa()" title="Localizar meu dispositivo pelo GPS do aparelho">
-              📍 Meu GPS
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="AmadeusViews.baixarCroquiOficial()" title="Baixar arquivo do croqui">
+              📥 Baixar Croqui
             </button>
             ${
               canCreate
                 ? `
-              <button class="btn btn-sm btn-primary" onclick="AmadeusViews.abrirModalPontoMapaSipa()" title="Adicionar novo marco ou ponto técnico">
-                📌 + Novo Marco
+              <button type="button" class="btn btn-sm btn-primary" onclick="AmadeusViews.abrirModalImagemAreaSipa()">
+                📷 + Foto / Croqui
               </button>
             `
                 : ''
@@ -7615,35 +7615,40 @@ const AmadeusViews = {
           </div>
         </div>
 
-        <div id="sipa-mapa-leaf" class="sipa-map-container"></div>
+        <div class="sipa-croqui-canvas" onclick="AmadeusViews.abrirModalZoomCroqui()" style="cursor:pointer; background:#ffffff; padding:1.2rem; text-align:center;" title="Clique para ampliar o croqui em alta resolução">
+          <img src="${croquiOficial?.url || ''}" alt="Croqui da Área Experimental SIPA" style="max-width:100%; height:auto; max-height:460px; object-fit:contain; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); margin:0 auto; display:block;" />
+          <div style="font-size:0.75rem; color:var(--slate-500); margin-top:0.6rem;">
+            👆 Toque ou clique no croqui para ampliar e ver todos os detalhes das linhas e piquetes
+          </div>
+        </div>
 
-        <!-- Telemetria do Mapa em Pílulas Modernas -->
+        <!-- Telemetria Agronômica em Pílulas Modernas -->
         <div class="map-telemetry-bar">
           <div class="map-pill">
-            <span class="pill-icon">📍</span>
-            <span class="pill-label">GPS Central:</span>
-            <code class="pill-value">${mapaArea.lat.toFixed(6)}, ${mapaArea.lng.toFixed(6)}</code>
-          </div>
-          <div class="map-pill">
             <span class="pill-icon">📐</span>
-            <span class="pill-label">Área Mapeada:</span>
+            <span class="pill-label">Área Experimental:</span>
             <strong class="pill-value">${Number(mapaArea.areaHa || 1.5).toFixed(2)} ha</strong>
             <span class="pill-sub">(${Math.round((mapaArea.areaHa || 1.5) * 10000).toLocaleString('pt-BR')} m²)</span>
           </div>
           <div class="map-pill">
             <span class="pill-icon">📏</span>
-            <span class="pill-label">Perímetro:</span>
+            <span class="pill-label">Perímetro da Gleba:</span>
             <strong class="pill-value">~${mapaArea.perimetroM || 520} m</strong>
           </div>
           <div class="map-pill">
-            <span class="pill-icon">🌱</span>
-            <span class="pill-label">Manejo:</span>
-            <span class="pill-value" style="color:#15803d; font-weight:700;">Consórcio Milho + Braquiária</span>
+            <span class="pill-icon">🌽</span>
+            <span class="pill-label">Consórcio SIPA:</span>
+            <span class="pill-value" style="color:#15803d; font-weight:700;">Milho Grão + Braquiária</span>
           </div>
           <div class="map-pill">
-            <span class="pill-icon">📌</span>
-            <span class="pill-label">Marcos Técnicos:</span>
-            <strong class="pill-value">${pontos.length} ponto(s)</strong>
+            <span class="pill-icon">🍂</span>
+            <span class="pill-label">Manejo:</span>
+            <strong class="pill-value">Plantio Direto na Palhada (SPD)</strong>
+          </div>
+          <div class="map-pill">
+            <span class="pill-icon">🌧️</span>
+            <span class="pill-label">Pluviômetro:</span>
+            <strong class="pill-value">Oficial no Campus</strong>
           </div>
         </div>
       </div>
@@ -7652,8 +7657,23 @@ const AmadeusViews = {
       <div class="responsive-grid-2" style="grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin-bottom:1.25rem;">
         <div class="card" style="margin-bottom:0;">
           <div class="card-header">
-            <div class="card-title">📍 Coordenadas &amp; Acesso Geoespacial</div>
+            <div class="card-title">📍 Dimensões &amp; Dados Técnicos</div>
           </div>
+          <div style="font-size:0.84rem; line-height:1.6; color:var(--slate-700);">
+            • <strong>Campus / Município:</strong> IF Baiano — Setor de Agricultura<br/>
+            • <strong>Área Total:</strong> ${Number(mapaArea.areaHa || 1.5).toFixed(2)} hectares (15.000 m²)<br/>
+            • <strong>Perímetro da Gleba:</strong> ~${mapaArea.perimetroM || 520} metros lineares<br/>
+            • <strong>Latitude Central:</strong> ${mapaArea.lat.toFixed(6)}° S<br/>
+            • <strong>Longitude Central:</strong> ${mapaArea.lng.toFixed(6)}° W<br/>
+            ${
+              mapaArea.linkGoogleMaps
+                ? `<div style="margin-top:0.65rem;">
+                    <a href="${mapaArea.linkGoogleMaps}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary">Abrir no Google Maps ↗</a>
+                   </div>`
+                : ''
+            }
+          </div>
+        </div>
           <div style="font-size:0.84rem; line-height:1.6; color:var(--slate-700);">
             • <strong>Campus / Município:</strong> IF Baiano — Setor de Agricultura<br/>
             • <strong>Latitude:</strong> ${mapaArea.lat.toFixed(6)}° S<br/>
@@ -7818,259 +7838,49 @@ const AmadeusViews = {
     `;
   },
 
-  inicializarMapaSipa() {
-    const container = document.getElementById('sipa-mapa-leaf');
-    if (!container) return;
-    if (typeof L === 'undefined') {
-      container.innerHTML = `
-        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:var(--slate-500); padding:2rem; text-align:center;">
-          <div style="font-size:2rem; margin-bottom:0.5rem;">🛰️</div>
-          <div>Carregando recursos de satélite Leaflet...</div>
-        </div>
-      `;
+  abrirModalZoomCroqui(url = null, titulo = 'Croqui Técnico Esquemático (1,50 ha)') {
+    const core = window.AmadeusCore;
+    const imagens = core.db.sipa?.mapaArea?.imagensCroqui || [];
+    const croquiOficial = imagens.find((img) => img.categoria === 'Croqui Técnico' || img.id === 'croqui-padrao-1') || imagens[0];
+    const src = url || croquiOficial?.url;
+    if (!src) {
+      core.toast('Nenhum croqui disponível para exibição.', 'error');
       return;
     }
-
-    if (this._sipaLeafletMap) {
-      try {
-        this._sipaLeafletMap.remove();
-      } catch (err) {
-        console.warn('Erro ao resetar mapa:', err);
-      }
-      this._sipaLeafletMap = null;
-    }
-
-    const core = window.AmadeusCore;
-    const mapaArea = core.db.sipa?.mapaArea || {
-      lat: -14.2885,
-      lng: -39.8142,
-      zoom: 17,
-      nomeArea: 'Área Experimental SIPA & Plantio Direto · Campus IF Baiano',
-      pontosMarcados: []
-    };
-
-    const zoomInicial = (mapaArea.zoom && mapaArea.zoom >= 16) ? mapaArea.zoom : 17;
-    const map = L.map('sipa-mapa-leaf', {
-      center: [mapaArea.lat, mapaArea.lng],
-      zoom: zoomInicial,
-      zoomControl: true,
-      attributionControl: true
-    });
-    this._sipaLeafletMap = map;
-
-    // Satélite Esri World Imagery (HD Satellite tiles)
-    const sateliteEsri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics',
-      maxZoom: 19
-    });
-
-    // OpenStreetMap Standard
-    const mapaOSM = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19
-    });
-
-    sateliteEsri.addTo(map);
-
-    const baseLayers = {
-      "🛰️ Satélite Esri HD (Recomendado)": sateliteEsri,
-      "🗺️ Mapa Rodoviário / Ruas (OSM)": mapaOSM
-    };
-    L.control.layers(baseLayers, null, { position: 'topright' }).addTo(map);
-
-    // Custom Icon Generator
-    const criarIcone = (emoji, bg) => L.divIcon({
-      className: 'custom-leaflet-marker',
-      html: `<div style="background:${bg}; color:#ffffff; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:0 3px 8px rgba(0,0,0,0.35); border:2.5px solid #ffffff;">${emoji}</div>`,
-      iconSize: [36, 36],
-      iconAnchor: [18, 18],
-      popupAnchor: [0, -20]
-    });
-
-    // Polígono Agronômico da Gleba Experimental (1,50 ha)
-    const cLat = mapaArea.lat;
-    const cLng = mapaArea.lng;
-    const dLat = 0.00062;
-    const dLng = 0.00075;
-    const poligonoGleba = [
-      [cLat + dLat, cLng - dLng],
-      [cLat + dLat * 0.94, cLng + dLng * 0.96],
-      [cLat - dLat * 0.98, cLng + dLng],
-      [cLat - dLat, cLng - dLng * 0.95]
-    ];
-
-    const glebaLayer = L.polygon(poligonoGleba, {
-      color: '#15803d',
-      weight: 2.8,
-      fillColor: '#22c55e',
-      fillOpacity: 0.22,
-      dashArray: '5, 5'
-    }).addTo(map);
-
-    glebaLayer.bindPopup(`
-      <div style="font-size:0.86rem; line-height:1.45; min-width:220px; padding:0.2rem;">
-        <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
-          <span style="font-size:1.1rem;">🌱</span>
-          <strong style="color:#15803d; font-size:0.95rem;">Gleba SPD 01 (1,50 ha)</strong>
-        </div>
-        <div style="font-size:0.78rem; color:#475569; margin-bottom:0.4rem;">
-          Consórcio Milho Grão + Brachiaria ruziziensis
-        </div>
-        <div style="font-size:0.8rem; border-top:1px solid #e2e8f0; padding-top:0.4rem; color:#334155;">
-          📐 <strong>Área Total:</strong> ${mapaArea.areaHa || 1.5} ha (15.000 m²)<br/>
-          📏 <strong>Perímetro:</strong> ~${mapaArea.perimetroM || 520} m lineares<br/>
-          🌾 <strong>Manejo:</strong> Plantio Direto na Palhada (SPD) &amp; ILP
-        </div>
-      </div>
-    `);
-
-    glebaLayer.on('mouseover', function () {
-      this.setStyle({ fillOpacity: 0.38, weight: 3.5 });
-    });
-    glebaLayer.on('mouseout', function () {
-      this.setStyle({ fillOpacity: 0.22, weight: 2.8 });
-    });
-
-    // Marcador Central da Gleba Experimental (sem popup aberto por padrão)
-    const markerSede = L.marker([mapaArea.lat, mapaArea.lng], {
-      icon: criarIcone('🌱', '#166534')
-    }).addTo(map);
-
-    markerSede.bindPopup(`
-      <div style="font-size:0.86rem; line-height:1.45; min-width:210px;">
-        <strong style="color:#14532d; font-size:0.95rem;">🌱 ${mapaArea.nomeArea}</strong><br/>
-        <span style="font-size:0.8rem; color:#475569;">${mapaArea.descricao || 'Área destinada ao Sistema de Plantio Direto e ILP'}</span>
-        <hr style="margin:0.4rem 0; border:0; border-top:1px solid #e2e8f0;"/>
-        📐 <strong>Área:</strong> ${mapaArea.areaHa || 1.5} ha (${mapaArea.perimetroM || 520} m perímetro)<br/>
-        📍 <strong>GPS:</strong> ${mapaArea.lat.toFixed(6)}, ${mapaArea.lng.toFixed(6)}<br/>
-        <div style="margin-top:0.45rem;">
-          <a href="${mapaArea.linkGoogleMaps}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; font-weight:700; text-decoration:none;">
-            🌍 Abrir no Google Maps &rarr;
-          </a>
-        </div>
-      </div>
-    `);
-
-    // Badge Flutuante de Identificação da Gleba
-    const glebaInfoControl = L.control({ position: 'bottomleft' });
-    glebaInfoControl.onAdd = function () {
-      const div = L.DomUtil.create('div', 'gleba-map-hud');
-      div.innerHTML = `
-        <div style="background:rgba(255, 255, 255, 0.94); backdrop-filter:blur(6px); border:1px solid rgba(226, 232, 240, 0.95); padding:0.4rem 0.75rem; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); font-size:0.76rem; color:#1e293b; display:flex; align-items:center; gap:0.45rem;">
-          <span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:#22c55e; border:1px solid #15803d;"></span>
-          <strong>Gleba SPD 01</strong> · 1,50 ha (Milho + Braquiária)
-        </div>
-      `;
-      return div;
-    };
-    glebaInfoControl.addTo(map);
-
-    // Marcadores adicionais (Pluviômetro, Piquetes, etc.)
-    if (Array.isArray(mapaArea.pontosMarcados)) {
-      mapaArea.pontosMarcados.forEach((pt) => {
-        let emoji = '📌';
-        let bg = '#0284c7';
-        if (pt.tipo === 'pluviometro') { emoji = '🌧️'; bg = '#2563eb'; }
-        else if (pt.tipo === 'pastejo') { emoji = '🐂'; bg = '#d97706'; }
-        else if (pt.tipo === 'talhao') { emoji = '🌾'; bg = '#15803d'; }
-
-        const m = L.marker([pt.lat, pt.lng], { icon: criarIcone(emoji, bg) }).addTo(map);
-        m.bindPopup(`
-          <div style="font-size:0.84rem; line-height:1.4;">
-            <strong style="font-size:0.9rem;">${emoji} ${pt.rotulo}</strong><br/>
-            <span>${pt.obs || ''}</span><br/>
-            <small style="color:#64748b;">GPS: ${pt.lat.toFixed(6)}, ${pt.lng.toFixed(6)}</small>
+    this.abrirModalGenerico(
+      `🔍 ${titulo}`,
+      `
+        <div style="text-align:center;">
+          <div style="background:#ffffff; border:1px solid var(--slate-200); border-radius:12px; padding:0.75rem; max-height:75vh; overflow:auto; box-shadow:inset 0 2px 6px rgba(0,0,0,0.03);">
+            <img src="${src}" alt="${titulo}" style="max-width:100%; height:auto; display:inline-block; border-radius:6px;" />
           </div>
-        `);
-      });
-    }
-
-    // Clique no mapa para capturar coordenadas
-    map.on('click', (e) => {
-      const lat = e.latlng.lat.toFixed(6);
-      const lng = e.latlng.lng.toFixed(6);
-      L.popup()
-        .setLatLng(e.latlng)
-        .setContent(`
-          <div style="font-size:0.82rem;">
-            <strong>📍 Ponto Clicado no Campus:</strong><br/>
-            Lat: <code>${lat}</code><br/>
-            Lng: <code>${lng}</code><br/>
-            <div style="margin-top:0.35rem;">
-              <button class="btn btn-sm btn-primary" onclick="AmadeusViews.abrirModalPontoMapaSipa(null, ${lat}, ${lng})">
-                📌 Salvar como Novo Marco
-              </button>
+          <div style="margin-top:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <span style="font-size:0.8rem; color:var(--slate-600); font-weight:600;">📐 Área Experimental SIPA &amp; Plantio Direto · Campus IF Baiano (1,50 ha)</span>
+            <div style="display:flex; gap:0.5rem;">
+              <a href="${src}" download="croqui-sipa-amadeus.png" class="btn btn-sm btn-secondary">📥 Baixar Imagem</a>
+              <button type="button" class="btn btn-sm btn-primary" onclick="AmadeusViews.fecharModal()">Fechar</button>
             </div>
           </div>
-        `)
-        .openOn(map);
-    });
-
-    setTimeout(() => {
-      map.invalidateSize();
-    }, 150);
-  },
-
-  recentralizarMapaSipa() {
-    if (!this._sipaLeafletMap) {
-      this.inicializarMapaSipa();
-      return;
-    }
-    const core = window.AmadeusCore;
-    const mapaArea = core.db.sipa?.mapaArea || { lat: -14.2885, lng: -39.8142, zoom: 17 };
-    this._sipaLeafletMap.setView([mapaArea.lat, mapaArea.lng], mapaArea.zoom || 17);
-    this._sipaLeafletMap.invalidateSize();
-    core.toast('🎯 Mapa centralizado na Área Experimental SIPA.');
-  },
-
-  capturarGpsAreaSipa() {
-    const core = window.AmadeusCore;
-    if (!navigator.geolocation) {
-      core.toast('⚠️ Geolocalização não suportada neste navegador.', 'error');
-      return;
-    }
-
-    core.toast('🛰️ Obtendo coordenadas GPS do dispositivo...');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = parseFloat(pos.coords.latitude.toFixed(6));
-        const lng = parseFloat(pos.coords.longitude.toFixed(6));
-        const precisao = Math.round(pos.coords.accuracy || 0);
-
-        if (!core.db.sipa.mapaArea) {
-          core.db.sipa.mapaArea = {
-            nomeArea: 'Área Experimental SIPA & Plantio Direto · Campus IF Baiano',
-            lat: -14.2885,
-            lng: -39.8142,
-            areaHa: 1.5,
-            perimetroM: 520,
-            imagensCroqui: [],
-            pontosMarcados: []
-          };
-        }
-
-        core.db.sipa.mapaArea.lat = lat;
-        core.db.sipa.mapaArea.lng = lng;
-        core.db.sipa.mapaArea.linkGoogleMaps = `https://maps.google.com/?q=${lat},${lng}`;
-        core.db.sipa.mapaArea.linkGoogleEarth = `https://earth.google.com/web/search/${lat},${lng}`;
-
-        core.saveDatabase(`Atualizou GPS da Área Experimental SIPA: ${lat}, ${lng}`);
-        core.toast(`📍 GPS atualizado com sucesso! Precisão: ±${precisao}m`);
-
-        if (this._sipaLeafletMap) {
-          this._sipaLeafletMap.setView([lat, lng], 17);
-        }
-        this.renderMainContent();
-      },
-      (err) => {
-        let msg = 'Não foi possível capturar o GPS.';
-        if (err.code === 1) msg = 'Permissão de localização negada pelo usuário.';
-        else if (err.code === 2) msg = 'Sinal de GPS indisponível.';
-        else if (err.code === 3) msg = 'Tempo limite de busca do GPS esgotado.';
-        core.toast(`⚠️ ${msg}`, 'error');
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        </div>
+      `
     );
+  },
+
+  baixarCroquiOficial() {
+    const core = window.AmadeusCore;
+    const imagens = core.db.sipa?.mapaArea?.imagensCroqui || [];
+    const croquiOficial = imagens.find((img) => img.categoria === 'Croqui Técnico' || img.id === 'croqui-padrao-1') || imagens[0];
+    if (!croquiOficial?.url) {
+      core.toast('Croqui não encontrado para download.', 'error');
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = croquiOficial.url;
+    a.download = `croqui-sipa-1.5ha-amadeus.svg`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    core.toast('📥 Download do croqui iniciado com sucesso!');
   },
 
   copiarCoordenadasAreaSipa() {
