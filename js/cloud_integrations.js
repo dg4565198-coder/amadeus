@@ -155,6 +155,16 @@ const AmadeusCloud = {
       if (res.ok) {
         const remoteDb = await res.json();
         if (remoteDb && remoteDb.chuvas && remoteDb.usuarios) {
+          const localTime = new Date(window.AmadeusCore.db?.atualizadoEm || 0).getTime();
+          const remoteTime = new Date(remoteDb.atualizadoEm || 0).getTime();
+
+          // Proteção contra sobrescrita de exclusões: se o aparelho local tiver dados mais recentes,
+          // preserva as exclusões/edições locais e atualiza a nuvem com a versão mais nova.
+          if (localTime > remoteTime) {
+            await this.pushToFirebase(true);
+            return true;
+          }
+
           window.AmadeusCore.db = remoteDb;
           window.AmadeusCore.normalizarUsuarios();
           localStorage.setItem('AMADEUS_DB_V2', JSON.stringify(window.AmadeusCore.db));
