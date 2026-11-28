@@ -1346,9 +1346,9 @@ body.force-mobile-view .calc-box {
 }
 
 /* ==========================================================================
-   MÓDULO SIPA: MAPA GEOESPACIAL, CROQUIS E GALERIA DE FOTOS
+   MÓDULO SIPA: CROQUIS TÉCNICOS, ZONEAMENTO E GALERIA DE FOTOS
    ========================================================================== */
-.sipa-map-wrapper {
+.sipa-croqui-wrapper {
   background: #ffffff;
   border-radius: 14px;
   border: 1px solid var(--slate-200);
@@ -1357,31 +1357,47 @@ body.force-mobile-view .calc-box {
   margin-bottom: 1.25rem;
 }
 
-.sipa-map-toolbar {
+.sipa-croqui-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.65rem;
-  padding: 0.75rem 1rem;
+  padding: 0.85rem 1.15rem;
   background: var(--slate-50);
   border-bottom: 1px solid var(--slate-200);
 }
 
-.sipa-map-container {
-  height: 480px;
-  width: 100%;
-  position: relative;
-  z-index: 1;
+.sipa-croqui-canvas {
+  background: #ffffff;
+  padding: 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
 
-/* Barra de Telemetria do Mapa */
+.sipa-croqui-canvas:hover {
+  background: #f8fafc;
+}
+
+.sipa-croqui-canvas img {
+  max-width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin: 0 auto;
+  display: block;
+}
+
+/* Barra de Telemetria do Croqui */
 .map-telemetry-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.55rem;
-  padding: 0.65rem 1rem;
+  padding: 0.75rem 1.15rem;
   background: #f8fafc;
   border-top: 1px solid #e2e8f0;
 }
@@ -1416,21 +1432,6 @@ body.force-mobile-view .calc-box {
 .map-pill .pill-sub {
   color: #94a3b8;
   font-size: 0.72rem;
-}
-
-@media (max-width: 768px) {
-  .sipa-map-container {
-    height: 350px;
-  }
-}
-
-body.force-mobile-view .sipa-map-container {
-  height: 320px !important;
-}
-
-.custom-leaflet-marker {
-  background: transparent !important;
-  border: none !important;
 }
 
 .sipa-gallery-grid {
